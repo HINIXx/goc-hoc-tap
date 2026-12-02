@@ -5,6 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Góc học tập</title>
+<!-- Chèn vào <head> mọi trang của Góc học tập (cả trang khoá lẫn trang đã giải mã).
+     - manifest + icon: cho phép "Thêm vào màn hình chính" như một app
+     - service worker: lưu trang đã mở để xem lại khi mất mạng
+     - ghi nhớ chỗ đang học (localStorage 'goc-last:<thư mục>') để trang mục lục hiện nút "Học tiếp" -->
+<link rel="manifest" href="/goc-hoc-tap/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/goc-hoc-tap/icon-192.png">
+<link rel="apple-touch-icon" href="/goc-hoc-tap/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Học tập">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
+<script>
+(() => {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/goc-hoc-tap/sw.js').catch(() => {});
+  const page = '';
+  if (!page || page.startsWith('__')) return;  // trang khoá / mục lục: không ghi
+  const save = () => {
+    const h = document.querySelector('main h1, h1');
+    try { localStorage.setItem('goc-last:' + page, JSON.stringify({h: location.hash, t: (h ? h.textContent : '').trim().slice(0, 90), at: Date.now()})); } catch (e) {}
+  };
+  addEventListener('hashchange', () => setTimeout(save, 300));
+  document.addEventListener('click', () => setTimeout(save, 400), true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  setTimeout(save, 1200);
+})();
+</script>
+
 <style>
 :root{--bg:#f6f3ec;--card:#fffdf8;--ink:#1f1d1a;--mut:#6b655a;--line:#e4ddcf;--ac:#c2410c}
 @media (prefers-color-scheme:dark){:root{--bg:#16150f;--card:#1f1d17;--ink:#ede8dc;--mut:#a39d90;--line:#33302a}}
@@ -26,7 +55,7 @@ button{border:0;border-radius:10px;padding:10px 16px;background:var(--ac);color:
 </div>
 <script>
 // Giải mã trang học: gzip + AES-GCM, khoá PBKDF2 từ mật khẩu (#k=... trong link, hoặc đã nhớ trên máy).
-const D = {"salt": "gEn9qKNy7HyNchYfXSY8Aw==", "iv": "qsWVphGRSa3SAR8l", "ct": "z+eZPZRF6UK5FZEvw+PcyJ9Tl7As1KSI53ulC8YfoHJJs4iHq2pfu883DAt12UwmGkf2J0/cA0txV0gvaQtdfZoAgiz7/O54Hyp6StZUDAx1ZeVqr0HTNpwPyY9eZCtS1SwNYLS3JP1slV4XDh2+FuZexyhUL1fL9PCwb45P7GbOAq3A6klTWXIcTcX+P6SXIf7BrgAd0X/2z+7Kjm7tgrEml1vNn4wHKluJDIjli7c6io59KBBp+Ysm61GUv9ACa2WeTvZtwRCs5z7l0ZYG/bMQ8zeiBHH8tN9EZ8bU17J3rgVOACZEoscaqcwRvTeoyfa80rD5iPeAn+2OONmoxbzEue4UvkP0lHjqQrTIAMy1mT0F58NJ8xx9dnMsZjL8d3JxsmYyE7LIvEkd+3E4pA91P2RpT+Z2X6wWlely11eAexHaChmkpDO8US4NPPYTGBSREzz9djMykFtVS3ZZ7g633QvYFB+kFBxB3Mq9eXPfkbqtiskcQdepEGgisWox1QHGF45pgZZK0WC+q/xkZfFilnST/r2/ZmJTLfINXttNXDw3HFN+vtPyPZbqMvPeVhN1ZwqdWTATxMFL0lQLo8hHzwn2WTVa+QSOpeNqS9vHl9zSO8bfpEVgt9oihZwx/0mcr9To6Se4PQ+zwENDdC21OepUW5p2gH9rtjY/Yfcl3w+IdsByC9uxuOx9Hji8F4wJLUj32DH+bwdNFUa1aI1bG0laKr4g+rzRO7prkA8BkkLrpoZ1HUoc7+ADmWuAB2YbfBwM2z26Af5ahu20hXS6m4IExHIodBFd6rNHDQYsu04rgd17d2TLHfcpWJiV/Nr0Ulj27pgpv2t7fvqxOPmoU3q88VcGB5PqxYaNzn/HEjxYjPLntkpgI3lM6/KGJztRtFqD5uM/MiQJDJvhGlMieNOsFOqo9fU1bkygB9Pj//BtkKD7KTkF8CVnQBugfDOUbLES/80JTqHauOcBoJAVZdCe0Dr+2o2VX6+6y7Ha1iSaIOIRzqpDIhycN1B6A0zYM7kVBCa+IT5ep0CENFAHdgqkNmOkV797FDzyROP0TsRyAFj3Obt/E9FAwmhP6arhuKTYF2UJ5BvFll+ocest5zGv4JHGbAM7cjtnmVce6SoDat/8gXIHm4kPTz5pR3J8q3/RVXFlW49hxppClJc/WVAthbCs8SHR2DQjZlb2KWthm3eaRVDzgvUIYKtl", "it": 300000};
+const D = {"salt": "QiBuJRk2IyyA81XVkrFC3g==", "iv": "l5BClHyDfTBVE1Fd", "ct": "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", "it": 300000};
 const STORE = 'hoc-tap-k';
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function unlock(pw) {
@@ -39,7 +68,9 @@ async function tryOpen(pw, fromUser) {
   try {
     const html = await unlock(pw);
     try { localStorage.setItem(STORE, pw); } catch (e) {}
-    history.replaceState(null, '', location.pathname + location.search); // xoá mật khẩu khỏi thanh địa chỉ
+    // xoá mật khẩu khỏi thanh địa chỉ, giữ phần còn lại của # (vd. #baby-05 để mở đúng chương)
+    const rest = location.hash.replace(/^#/, '').split('&').filter(p => p && !p.startsWith('k=')).join('&');
+    history.replaceState(null, '', location.pathname + location.search + (rest ? '#' + rest : ''));
     document.open(); document.write(html); document.close();
     return true;
   } catch (e) {

@@ -1,0 +1,16 @@
+{
+  "name": "Góc học tập",
+  "short_name": "Học tập",
+  "description": "Sổ tay và bộ ôn tập riêng",
+  "lang": "vi",
+  "start_url": "/goc-hoc-tap/",
+  "scope": "/goc-hoc-tap/",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#f6f3ec",
+  "icons": [
+    {"src": "/goc-hoc-tap/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/goc-hoc-tap/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/goc-hoc-tap/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
